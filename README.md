@@ -18,8 +18,7 @@ MediaPipe does the heavy lifting of finding 21 landmark points on your hand in r
 ## See it in action
 
 <div align="center">
-<img src="assets/demo.svg" width="600"/>
-</div>
+<img src="demo.svg" width="600"/></div>
 
 <p align="center"><i>index finger drives the cursor, a pinch fires a click — all live off the camera feed</i></p>
 
