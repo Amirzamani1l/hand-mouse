@@ -1,0 +1,24 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Which gesture, what you expected, and what the cursor did instead. Paste the full error message if there is one.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and version, Python version (`python --version`), and webcam/lighting if it is a tracking problem.
+      placeholder: "Windows 11, Python 3.11, built-in laptop camera, indoor lighting"
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: config.py changes
+      description: Any settings you changed from the defaults (pinch threshold, smoothing, ...), or "none".

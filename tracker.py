@@ -1,6 +1,12 @@
-import math
+"""MediaPipe hand-tracking wrapper.
+
+The pure geometry helpers live in ``gesture_logic.py`` so they can be
+tested without MediaPipe installed.
+"""
 
 import mediapipe as mp
+
+from gesture_logic import distance
 
 
 class HandTracker:
@@ -19,7 +25,9 @@ class HandTracker:
         self.mp_draw = mp.solutions.drawing_utils
 
     def process(self, frame):
-        rgb = frame[:, :, ::-1]
+        # MediaPipe expects RGB; OpenCV frames are BGR. Copy so the array
+        # is contiguous (a bare channel-flip view has negative strides).
+        rgb = frame[:, :, ::-1].copy()
         results = self.hands.process(rgb)
 
         if not results.multi_hand_landmarks:
@@ -36,6 +44,9 @@ class HandTracker:
         self.mp_draw.draw_landmarks(frame, hand_landmarks, self.mp_hands.HAND_CONNECTIONS)
         return frame
 
+    def close(self):
+        self.hands.close()
+
     @staticmethod
     def distance(p1, p2):
-        return math.hypot(p2[0] - p1[0], p2[1] - p1[1])
+        return distance(p1, p2)
