@@ -19,7 +19,7 @@ MediaPipe does the heavy lifting of finding 21 landmark points on your hand in r
 
 - Cursor movement, left click, right click and scrolling from four hand gestures — no extra hardware beyond a webcam
 - Real-time hand tracking with MediaPipe's 21-landmark model, frames captured with OpenCV
-- Cursor smoothing and a click cooldown, so one pinch does not fire as several clicks
+- Cursor smoothing, plus edge-triggered clicks with a cooldown: holding a pinch clicks exactly once — release and pinch again for another click
 - Every tunable (pinch threshold, smoothing, scroll sensitivity, camera) in one small `config.py`
 - A live preview window showing the tracked hand landmarks and the gesture that just fired; press `q` to quit
 
@@ -28,7 +28,7 @@ MediaPipe does the heavy lifting of finding 21 landmark points on your hand in r
 <div align="center">
 <img src="demo.svg" width="600"/></div>
 
-<p align="center"><i>index finger drives the cursor, a pinch fires a click — all live off the camera feed</i></p>
+<p align="center"><i>Concept illustration (not a screenshot): index finger drives the cursor, a pinch fires a click</i></p>
 
 ## Gestures
 
@@ -63,6 +63,9 @@ MediaPipe does the heavy lifting of finding 21 landmark points on your hand in r
 
 ## Setup
 
+Use **Python 3.10 or 3.11** (the pinned MediaPipe 0.10.13 ships wheels
+for Python 3.9–3.12; newer Pythons will fail to install it).
+
 ```bash
 git clone https://github.com/Amirzamani1l/hand-mouse.git
 cd hand-mouse
@@ -96,7 +99,7 @@ MediaPipe on Windows has a couple of known rough edges. If you hit any of these,
 Install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe), restart your machine, and try again. If it still fails, it's a known unresolved issue in newer MediaPipe builds on Windows — the version pin in `requirements.txt` (`mediapipe==0.10.13`) sidesteps it.
 
 **`AttributeError: module 'mediapipe' has no attribute 'solutions'`**
-This means a newer, incompatible MediaPipe version got installed. Recent MediaPipe releases (0.10.21+) restructured their API and broke the legacy `solutions` module this project uses. Stick to the pinned version:
+This means a newer, incompatible MediaPipe version got installed. Current MediaPipe releases no longer ship the legacy `solutions` module this project uses. Stick to the pinned version:
 ```bash
 pip uninstall mediapipe -y
 pip install mediapipe==0.10.13
@@ -135,25 +138,33 @@ All the tunables live in `config.py`:
 
 ```
 hand-mouse/
-├── main.py         camera loop, gesture routing
-├── tracker.py       MediaPipe hand tracking wrapper
-├── controller.py     cursor movement + click/scroll logic
-└── config.py         all the settings
+├── main.py            camera loop, gesture routing
+├── tracker.py         MediaPipe hand tracking wrapper
+├── controller.py      cursor movement + click/scroll actions (PyAutoGUI)
+├── gesture_logic.py   pure mapping/smoothing/click/scroll logic (tested)
+├── config.py          all the settings, validated at startup
+└── tests/             unit tests — no webcam or display needed
 ```
+
+Run the tests with `python -m unittest discover -s tests -v`. They cover
+the coordinate mapping, smoothing, pinch/click gating and scroll steps
+headlessly. Note the tests do
+not exercise the live camera/MediaPipe pipeline — that still needs a
+real webcam check (see CONTRIBUTING.md).
 
 ## Limitations
 
 - One hand at a time by default, and there is no drag, double-click or middle-click gesture yet
 - Accuracy depends on lighting and background — MediaPipe's tracking drops off in low light
 - The cursor follows your index finger whenever a hand is in frame; there is no "pause" gesture, so move your hand out of view (or press `q`) when you want it to stop
-- MediaPipe is pinned to `0.10.13` (see Troubleshooting) because newer releases broke the legacy `solutions` API this project uses, so expect version friction on newer Python/NumPy setups
+- MediaPipe is pinned to `0.10.13` (see Troubleshooting) because current releases no longer ship the legacy `solutions` API this project uses, so expect version friction on newer Python/NumPy setups; migrating to the MediaPipe Tasks API is future work
 - PyAutoGUI's corner failsafe is disabled on purpose (see below)
 
 ## Notes
 
 - Works best in decent, even lighting — MediaPipe's accuracy drops in low light
 - If the cursor feels jittery, raise `SMOOTHING`; if it feels laggy, lower it
-- `FAILSAFE` is disabled on PyAutoGUI on purpose (normally moving the mouse to a screen corner aborts the script) — if you want that safety back, remove the `pyautogui.FAILSAFE = False` line in `controller.py`
+- PyAutoGUI's corner `FAILSAFE` is disabled on purpose in `controller.py` (the cursor is driven to screen edges during normal use, which would otherwise abort the script) — press `q` in the preview window to quit
 - Only tracks one hand at a time by default; bump `max_hands` in `tracker.py` if you want to experiment with two
 
 ## License

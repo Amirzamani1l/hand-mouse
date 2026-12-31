@@ -1,4 +1,10 @@
-opencv-python
+# Pinned where newer releases break this project (see README Troubleshooting):
+# - current mediapipe releases no longer ship the legacy `mp.solutions`
+#   API used here; 0.10.13 is known-good, wheels for Python 3.9-3.12
+#   (3.10 or 3.11 recommended)
+# - mediapipe 0.10.13 needs numpy 1.x and protobuf 4.x
+# - opencv-python >= 4.12 requires numpy 2.x, which conflicts with the above
+opencv-python<4.12
 mediapipe==0.10.13
 numpy==1.26.4
 protobuf==4.25.3
