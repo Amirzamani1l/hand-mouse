@@ -158,7 +158,7 @@ hand-mouse/
 
 ## License
 
-MIT — do whatever you want with it.
+MIT — see [LICENSE](LICENSE).
 
 ## Contributing
 
