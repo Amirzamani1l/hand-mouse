@@ -15,6 +15,14 @@ No mouse, no touchpad — just your hand in front of a webcam. Move your index f
 
 MediaPipe does the heavy lifting of finding 21 landmark points on your hand in real time; this project is really just the logic that turns those points into mouse behavior.
 
+## Features
+
+- Cursor movement, left click, right click and scrolling from four hand gestures — no extra hardware beyond a webcam
+- Real-time hand tracking with MediaPipe's 21-landmark model, frames captured with OpenCV
+- Cursor smoothing and a click cooldown, so one pinch does not fire as several clicks
+- Every tunable (pinch threshold, smoothing, scroll sensitivity, camera) in one small `config.py`
+- A live preview window showing the tracked hand landmarks and the gesture that just fired; press `q` to quit
+
 ## See it in action
 
 <div align="center">
@@ -115,6 +123,8 @@ All the tunables live in `config.py`:
 
 | Setting | What it controls |
 |---|---|
+| `CAMERA_INDEX` | which webcam to open (`0` is usually the built-in one) |
+| `FRAME_WIDTH` / `FRAME_HEIGHT` | camera capture resolution |
 | `FRAME_MARGIN` | how close to the camera's edge you need to reach to hit the screen's edge |
 | `SMOOTHING` | higher = smoother cursor movement, but more lag |
 | `PINCH_THRESHOLD` | how close two fingertips need to be to count as a pinch |
@@ -131,6 +141,14 @@ hand-mouse/
 └── config.py         all the settings
 ```
 
+## Limitations
+
+- One hand at a time by default, and there is no drag, double-click or middle-click gesture yet
+- Accuracy depends on lighting and background — MediaPipe's tracking drops off in low light
+- The cursor follows your index finger whenever a hand is in frame; there is no "pause" gesture, so move your hand out of view (or press `q`) when you want it to stop
+- MediaPipe is pinned to `0.10.13` (see Troubleshooting) because newer releases broke the legacy `solutions` API this project uses, so expect version friction on newer Python/NumPy setups
+- PyAutoGUI's corner failsafe is disabled on purpose (see below)
+
 ## Notes
 
 - Works best in decent, even lighting — MediaPipe's accuracy drops in low light
@@ -141,3 +159,9 @@ hand-mouse/
 ## License
 
 MIT — do whatever you want with it.
+
+## Contributing
+
+Bug reports, gesture ideas and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+If hand-mouse is useful or fun for you, a ⭐ on the repo helps other people find it.
